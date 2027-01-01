@@ -56,7 +56,8 @@
           el("div", { class: "t", text: resume ? t("home.resume") : t("home.startFirst") }),
           el("div", { class: "s" }, resume ? [
             el("span", { lang: App.tgt(), dir: Atk.dirOf(App.tgt()), text: target.title }),
-            el("span", { dir: "ltr", lang: "en", text: " · " + U.fmtN(pos) + " / " + U.fmtN(total) })
+            el("span", { class: "dot", text: "·" }),
+            el("span", { dir: "ltr", lang: "en", text: U.fmtN(pos) + " / " + U.fmtN(total) })
           ] : [el("span", { text: t("home.startFirstSub") })])
         ]),
         el("span", { class: "go" }, [U.icon("arrow")])

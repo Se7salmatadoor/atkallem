@@ -279,7 +279,7 @@
     let i = 0, revealed = false, doneCount = 0;
     const startedWith = queue.length;
 
-    const wrap = el("div", { class: "screen" });
+    const wrap = el("div", { class: "screen review-wrap" });
     function paint() {
       U.clear(wrap);
       if (i >= queue.length) {
