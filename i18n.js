@@ -115,7 +115,7 @@
     "vocab.emptySub": "افتح قصة الأول عشان تتعرّف على كلمات جديدة.",
     "progress.title": "تقدّمي",
     "progress.sub": "{pair}",
-    "progress.last14": "آخر ١٤ يوم",
+    "progress.last14": "آخر 14 يوم",
     "progress.streak": "أيام متتابعة",
     "progress.xp": "إجمالي النقاط",
     "progress.cards": "كروت اتراجعت",

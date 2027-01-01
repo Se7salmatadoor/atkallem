@@ -75,10 +75,10 @@
   function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
 
   function fmtN(n) {
-    try {
-      if (window.I18N.getLang() === "ar") return new Intl.NumberFormat("ar-EG").format(n);
-    } catch (e) {}
-    return String(n);
+    /* أرقام لاتينية دائمًا: أوضح للقراءة على كل الخطوط، وتتجنب رموز الحروف الناقصة */
+    const v = Number(n);
+    if (!isFinite(v)) return String(n);
+    return v.toLocaleString("en-US");
   }
 
   let toastTimer = null;
