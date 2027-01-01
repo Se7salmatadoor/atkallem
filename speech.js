@@ -47,6 +47,7 @@
   /* ---- محرك أندرويد الأصلي ---- */
   let seq = 0;
   const pending = {};
+  window.AtkTtsReady = function () { nativeLangs = null; refresh(); };
   window.AtkNativeDone = function (id, ok) {
     const fn = pending[id];
     if (!fn) return;

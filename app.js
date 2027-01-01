@@ -199,6 +199,17 @@
     window.scrollTo(0, 0);
   }
 
+  /* لما محرك الصوت يبقى جاهز أو قائمة الأصوات تتغيّر، نعيد رسم الشاشات اللي بتعتمد عليه */
+  let voiceRerender = null;
+  if (Atk.Speech && Atk.Speech.onChange) {
+    Atk.Speech.onChange(function () {
+      const r = parse();
+      if (r.name !== "shadow" && r.name !== "settings") return;
+      if (voiceRerender) clearTimeout(voiceRerender);
+      voiceRerender = setTimeout(function () { voiceRerender = null; render(); }, 150);
+    });
+  }
+
   /* ---------- التشغيل ---------- */
   window.addEventListener("hashchange", render);
   window.addEventListener("online", function () { U.toast(t("toast.online")); });
