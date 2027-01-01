@@ -55,7 +55,7 @@ body{
     radial-gradient(90% 40% at 100% 0%, rgba(201,165,90,.08) 0%, rgba(201,165,90,0) 60%),
     var(--bg);
   -webkit-font-smoothing:antialiased;overscroll-behavior-y:none;
-  padding-bottom:calc(var(--tab-h) + var(--safe-b));
+  padding-bottom:calc(var(--tab-h) + var(--safe-b) + 26px);
   min-height:100dvh;
 }
 html[dir="ltr"] body{font-family:var(--lat)}
@@ -388,3 +388,7 @@ html[dir="rtl"] .story .meta h3,html[dir="rtl"] .story .meta p{text-align:right}
 /* علامة التطبيق: حرف عربي حقيقي */
 .mark .mk{font-size:25px;font-weight:700;line-height:1;color:#f0d79a;display:block;transform:translateY(-1px)}
 .splash-mark .mk{font-size:48px;font-weight:700;line-height:1;color:#f0d79a;display:block}
+
+/* شريط التنقل أعتم شوية عشان محتوى الصفحة مايبانش من وراه */
+.tabbar{background:var(--bar-bg);backdrop-filter:saturate(1.1) blur(24px)}
+html[data-theme="dark"] .tabbar{background:rgba(9,14,13,.96)}

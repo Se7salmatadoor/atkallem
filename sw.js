@@ -1,5 +1,5 @@
 /* أتكلم — عامل الخدمة: كل الملفات محلية، والتطبيق يفتح بدون شبكة */
-const VERSION = "atkallem-v1.0.9";
+const VERSION = "atkallem-v1.0.10";
 const ASSETS = [
   "./",
   "index.html",
