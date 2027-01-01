@@ -18,9 +18,9 @@
     const max = Math.max.apply(null, days.map(function (d) { return d.xp; }).concat([10]));
 
     const chart = el("div", { class: "chart", role: "img", "aria-label": t("progress.last14") }, days.map(function (d) {
-      const h = Math.max(3, Math.round((d.xp / max) * 96));
-      return el("div", { class: "bar", title: d.key + " · " + d.xp, style: "height:" + h + "px" }, [
-        el("i", { style: "height:" + Math.round((d.xp / max) * 100) + "%" })
+      const pct = d.xp ? Math.max(6, Math.round((d.xp / max) * 100)) : 0;
+      return el("div", { class: "bar", title: d.key + " · " + d.xp }, [
+        el("i", { style: "height:" + pct + "%" })
       ]);
     }));
     const labels = el("div", { class: "chart-x" }, days.map(function (d, i) {
@@ -33,8 +33,8 @@
       const done = st.filter(function (s) { return p.stories[s.id] && p.stories[s.id].done; }).length;
       return el("div", { class: "kv" }, [
         el("span", { class: "lvl", text: lv }),
-        el("span", { class: "k", text: U.fmtN(st.length) + " " + t("common.stories") }),
-        el("span", { class: "v ltr", lang: "en", dir: "ltr", text: U.fmtN(done) + " / " + U.fmtN(st.length) })
+        el("span", { class: "k", text: t("common.stories") + ": " + U.fmtN(st.length) }),
+        el("span", { class: "v", lang: "en", dir: "ltr", text: U.fmtN(done) + "/" + U.fmtN(st.length) })
       ]);
     }).filter(Boolean);
 
