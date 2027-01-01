@@ -188,7 +188,11 @@
         installed ? el("div", { class: "note", text: t("settings.installed") }) : el("div", null, [
           el("div", { class: "tiny muted", style: "line-height:1.7", text: t("settings.installAndroid") }),
           el("div", { class: "tiny muted", style: "line-height:1.7;margin-top:6px", text: t("settings.installIos") }),
-          App.installPrompt ? el("button", { class: "btn", style: "margin-top:10px", text: t("settings.installBtn"), onclick: function () { App.install(); } }) : null
+          App.installPrompt ? el("button", { class: "btn", style: "margin-top:10px", text: t("settings.installBtn"), onclick: function () { App.install(); } }) : null,
+          el("a", { class: "btn ghost", href: "atkallem.apk", download: "atkallem.apk",
+            style: "margin-top:10px;display:inline-flex;align-items:center;gap:8px;text-decoration:none",
+            text: t("settings.apk") }),
+          el("div", { class: "tiny muted", style: "line-height:1.7;margin-top:6px", text: t("settings.apkDesc") })
         ]),
         el("div", { class: "field", style: "margin-top:6px" }, [
           el("div", null, [
