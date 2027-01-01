@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta name="theme-color" content="#0b3b2e" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="أتكلم" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="format-detection" content="telephone=no" />
+<meta name="description" content="أتكلم: تعلّم اللغات بالسمع والتكرار. شادوينج، قصص متدرجة من A1 إلى C1، ومراجعة كلمات بالتكرار المتباعد. يعمل بدون إنترنت." />
+<title>أتكلم — تعلّم اللغات بالسمع</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon-192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main id="view" class="view" tabindex="-1"></main>
+<nav class="tabbar" id="tabbar" aria-label="التنقل الرئيسي"></nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="sheet" class="sheet" hidden aria-hidden="true"></div>
+<div id="splash" class="splash"><div class="splash-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.2" r="1.9" fill="#e2c47a"/><path d="M12 9.4v10.2" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></div><div class="splash-name">أتكلم</div></div>
+
+<script src="i18n.js"></script>
+<script src="data.js"></script>
+<script src="ar-en.js"></script>
+<script src="en-ar.js"></script>
+<script src="ar-fr.js"></script>
+<script src="ar-es.js"></script>
+<script src="en-fr.js"></script>
+<script src="ui.js"></script>
+<script src="store.js"></script>
+<script src="srs.js"></script>
+<script src="speech.js"></script>
+<script src="views-a.js"></script>
+<script src="views-b.js"></script>
+<script src="views-c.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "id": "/atkallem/",
+  "name": "أتكلم — تعلّم اللغات بالسمع",
+  "short_name": "أتكلم",
+  "description": "تعلّم اللغات بالسمع والتكرار: شادوينج، قصص متدرجة، ومراجعة كلمات. يعمل بدون إنترنت وبدون حساب.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#f7f2e7",
+  "theme_color": "#0b3b2e",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "شادوينج", "short_name": "شادوينج", "url": "./#/shadow", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "مراجعة الكلمات", "short_name": "مراجعة", "url": "./#/review", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
