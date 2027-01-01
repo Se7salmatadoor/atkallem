@@ -5,7 +5,7 @@
 
   const DEFAULTS = {
     v: 1,
-    settings: { source: null, target: null, ui: "ar", rate: 0.9, voice: "", onboarded: false },
+    settings: { source: null, target: null, ui: "ar", rate: 0.9, voice: "", onboarded: false, theme: "dark" },
     pairs: {}
   };
 

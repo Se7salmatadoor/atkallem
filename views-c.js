@@ -124,6 +124,17 @@
       voices.map(function (v) { return el("option", { value: v.name, text: v.name + " · " + v.lang, selected: s.voice === v.name ? true : null }); })
     ));
 
+    const themeSwitch = el("button", {
+      class: "switch", role: "switch", "aria-checked": (s.theme || "dark") === "light" ? "true" : "false",
+      "aria-label": t("settings.theme"),
+      onclick: function () {
+        const next = (Atk.Store.settings().theme === "light") ? "dark" : "light";
+        Atk.Store.setSettings({ theme: next });
+        App.applyLocale();
+        App.render();
+      }
+    });
+
     const uiSwitch = el("button", {
       class: "switch", role: "switch", "aria-checked": (s.ui || "ar") === "en" ? "true" : "false",
       "aria-label": t("settings.ui"),
@@ -146,6 +157,13 @@
         el("div", { class: "field rel" }, [
           el("div", null, [el("label", { text: t("settings.ui") }), el("div", { class: "desc", text: "العربية / English" })]),
           uiSwitch
+        ]),
+        el("div", { class: "field rel" }, [
+          el("div", null, [
+            el("label", { text: t("settings.theme") }),
+            el("div", { class: "desc", text: Atk.Store.settings().theme === "light" ? t("theme.lightDesc") : t("theme.darkDesc") })
+          ]),
+          themeSwitch
         ])
       ]),
       el("div", { class: "card", style: "margin-top:12px" }, [

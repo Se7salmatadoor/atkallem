@@ -34,6 +34,10 @@
       window.I18N.setLang(ui);
       document.documentElement.lang = ui;
       document.documentElement.dir = ui === "ar" ? "rtl" : "ltr";
+      const th = Atk.Store.settings().theme || "dark";
+      document.documentElement.setAttribute("data-theme", th);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", th === "light" ? "#f7f2e7" : "#0a100e");
       document.title = (ui === "ar" ? "أتكلم — تعلّم اللغات بالسمع" : "Atkallem — learn languages by ear");
     },
     install: function () {
