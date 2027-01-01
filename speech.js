@@ -2,22 +2,84 @@
 (function () {
   const Atk = (window.Atk = window.Atk || {});
   const synth = window.speechSynthesis || null;
+  /* جسر صوت أندرويد: WebView مافيهوش speechSynthesis، فالتطبيق بيوصّل محرك النطق بتاع النظام */
+  const native = (window.AtkNative && typeof window.AtkNative.ttsAvailable === "function" && window.AtkNative.ttsAvailable()) ? window.AtkNative : null;
+  let nativeLangs = null;
   let voices = [];
   let voicesReady = false;
   const listeners = [];
 
+  function nativeVoiceList() {
+    if (nativeLangs) return nativeLangs;
+    nativeLangs = [];
+    try {
+      const raw = native.ttsVoices ? native.ttsVoices() : "[]";
+      const arr = JSON.parse(raw || "[]");
+      nativeLangs = arr.map(function (tag) { return { name: tag, lang: tag, localService: true, native: true }; });
+    } catch (e) { nativeLangs = []; }
+    return nativeLangs;
+  }
+
   function refresh() {
+    if (native) {
+      const v = nativeVoiceList();
+      voices = v;
+      voicesReady = true;
+      listeners.forEach(function (fn) { try { fn(voices); } catch (e) {} });
+      return;
+    }
     if (!synth) return;
     const v = synth.getVoices() || [];
     if (v.length) { voices = v; voicesReady = true; }
     listeners.forEach(function (fn) { try { fn(voices); } catch (e) {} });
   }
 
-  if (synth) {
+  if (native) {
+    refresh();
+    setTimeout(refresh, 900);
+  } else if (synth) {
     refresh();
     synth.addEventListener("voiceschanged", refresh);
     setTimeout(refresh, 300);
     setTimeout(refresh, 1200);
+  }
+
+  /* ---- محرك أندرويد الأصلي ---- */
+  let seq = 0;
+  const pending = {};
+  window.AtkNativeDone = function (id, ok) {
+    const fn = pending[id];
+    if (!fn) return;
+    delete pending[id];
+    fn({ ok: !!ok, reason: ok ? "" : "error" });
+  };
+
+  function nativeSpeak(text, codes, rate) {
+    return new Promise(function (resolve) {
+      const list = nativeVoiceList();
+      let lang = null;
+      for (let i = 0; i < (codes || []).length && !lang; i++) {
+        const want = String(codes[i]).toLowerCase();
+        const exact = list.filter(function (v) { return v.lang.toLowerCase() === want; });
+        if (exact.length) { lang = exact[0].lang; break; }
+        const prefix = want.split("-")[0];
+        const loose = list.filter(function (v) { return v.lang.toLowerCase().indexOf(prefix) === 0; });
+        if (loose.length) lang = loose[0].lang;
+      }
+      if (!lang) { resolve({ ok: false, reason: "no-voice" }); return; }
+      const id = "u" + (++seq);
+      let settled = false;
+      const finish = function (ok, reason) {
+        if (settled) return;
+        settled = true;
+        delete pending[id];
+        resolve({ ok: ok, reason: reason, voice: lang });
+      };
+      pending[id] = finish;
+      try { native.speak(text, lang, rate || 0.9, id); }
+      catch (e) { finish(false, "throw"); return; }
+      setTimeout(function () { finish(true, "timeout"); }, Math.max(6000, text.length * 260));
+    });
   }
 
   function voiceFor(codes) {
@@ -40,6 +102,7 @@
   }
 
   function speak(text, codes, rate, voiceName) {
+    if (native) return nativeSpeak(text, codes, rate);
     return new Promise(function (resolve) {
       if (!synth) { resolve({ ok: false, reason: "no-synth" }); return; }
       try { synth.cancel(); } catch (e) {}
@@ -59,7 +122,10 @@
     });
   }
 
-  function cancel() { if (synth) { try { synth.cancel(); } catch (e) {} } }
+  function cancel() {
+    if (native) { try { native.stop(); } catch (e) {} }
+    if (synth) { try { synth.cancel(); } catch (e) {} }
+  }
 
   /* ------- الميكروفون ------- */
   const Rec = (function () {
@@ -126,7 +192,10 @@
   }
 
   Atk.Speech = {
-    supported: !!synth,
+    supported: !!(native || synth),
+    engine: native ? "native" : (synth ? "web" : "none"),
+    canOpenTtsSettings: !!(native && native.openTtsSettings),
+    openTtsSettings: function () { if (native && native.openTtsSettings) { try { native.openTtsSettings(); } catch (e) {} } },
     voices: function () { return voices; },
     voicesReady: function () { return voicesReady; },
     onChange: function (fn) { listeners.push(fn); },

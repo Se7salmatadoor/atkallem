@@ -181,7 +181,12 @@
               U.toast(r && r.ok ? t("voice.ok") : t("voice.none"));
             });
           } }, [U.icon("volume")])
-        ])
+        ]),
+        (Atk.Speech.engine === "native" && Atk.Speech.canOpenTtsSettings && !voices.length) ? el("div", { style: "margin-top:8px" }, [
+          el("div", { class: "tiny muted", style: "line-height:1.7", text: t("shadow.noSpeechNative") }),
+          el("button", { class: "btn ghost", style: "margin-top:8px", text: t("shadow.getVoice"),
+            onclick: function () { Atk.Speech.openTtsSettings(); } })
+        ]) : null
       ]),
       el("div", { class: "card", style: "margin-top:12px" }, [
         el("h3", { style: "font-size:13px;color:var(--muted);margin-bottom:6px", text: t("settings.install") }),

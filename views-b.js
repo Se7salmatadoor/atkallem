@@ -84,6 +84,12 @@
     let recTimer = null;
     let busy = false;
     const hasVoice = !!Atk.Speech.voiceFor(Atk.ttsOf(lang));
+    const noVoice = function () { return t(Atk.Speech.engine === "native" ? "shadow.noSpeechNative" : "shadow.noSpeech"); };
+    const voiceHelp = function () {
+      if (hasVoice || Atk.Speech.engine !== "native" || !Atk.Speech.canOpenTtsSettings) return null;
+      return el("button", { class: "btn ghost", style: "margin-top:10px", text: t("shadow.getVoice"),
+        onclick: function () { Atk.Speech.openTtsSettings(); } });
+    };
 
     const steps = el("div", { class: "shadowbar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(lines.length) }, [el("i", { style: "width:0%" })]);
     const targetBox = el("div", { class: "target", lang: lang, dir: Atk.dirOf(lang) });
@@ -116,7 +122,7 @@
     }
 
     function playModel() {
-      if (!hasVoice) { U.toast(t("shadow.noSpeech")); return; }
+      if (!hasVoice) { U.toast(noVoice()); return; }
       Atk.Speech.speak(lines[idx].t, Atk.ttsOf(lang), App.rate(), App.voice());
     }
 
@@ -157,7 +163,7 @@
     }
 
     function compare() {
-      if (!hasVoice) { U.toast(t("shadow.noSpeech")); return; }
+      if (!hasVoice) { U.toast(noVoice()); return; }
       Atk.Speech.speak(lines[idx].t, Atk.ttsOf(lang), App.rate(), App.voice()).then(function () {
         setTimeout(function () { if (recBlob) Atk.Speech.playBlob(recBlob); }, 450);
       });
@@ -210,7 +216,10 @@
         el("div", { class: "row", style: "gap:9px;margin-top:8px" }, [listenBtn])
       ]),
       actions,
-      !hasVoice ? el("div", { class: "honest" }, [U.icon("info"), el("div", { text: t("shadow.noSpeech") })]) : null,
+      !hasVoice ? el("div", { class: "honest" }, [U.icon("info"), el("div", null, [
+        el("div", { text: noVoice() }),
+        voiceHelp()
+      ])]) : null,
       el("div", { class: "honest" }, [U.icon("info"), el("div", { text: t("shadow.note") })])
     ]);
   };
