@@ -133,12 +133,9 @@
     });
   }
 
+  /* علامة التطبيق: حرف الألف المهموز بخط عربي واضح بدل شكل هندسي قد يُقرأ كنقطة نائبة */
   function mark() {
-    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    s.setAttribute("viewBox", "0 0 24 24");
-    s.setAttribute("aria-hidden", "true");
-    s.innerHTML = '<circle cx="12" cy="6.2" r="1.9" fill="#e2c47a"/><path d="M12 9.4v10.2" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>';
-    return s;
+    return el("span", { class: "mk", "aria-hidden": "true", text: "\u0623" });
   }
 
   Atk.UI = {
