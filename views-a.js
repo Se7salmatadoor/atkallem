@@ -41,7 +41,7 @@
       el("div", { class: "hero-top" }, [
         el("div", { class: "ring" }, [
           ring(todayXp / goal, 64, 5, "#e2c47a"),
-          el("div", { class: "val" }, [document.createTextNode(U.fmtN(todayXp)), el("small", { text: "/ " + U.fmtN(goal) })])
+          el("div", { class: "val" }, [document.createTextNode(U.fmtN(todayXp)), el("small", { dir: "ltr", lang: "en", text: "/ " + U.fmtN(goal) })])
         ]),
         el("div", { class: "grow" }, [
           el("h2", { text: t("home.hello") }),

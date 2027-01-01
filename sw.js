@@ -1,5 +1,5 @@
 /* أتكلم — عامل الخدمة: كل الملفات محلية، والتطبيق يفتح بدون شبكة */
-const VERSION = "atkallem-v1.0.6";
+const VERSION = "atkallem-v1.0.7";
 const ASSETS = [
   "./",
   "index.html",
@@ -62,18 +62,16 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
+  /* الشبكة أولًا حتى تصل التحديثات فورًا، والكاش بديل عند انقطاع الشبكة */
   event.respondWith(
-    caches.match(req).then(function (cached) {
-      if (cached) return cached;
-      return fetch(req).then(function (res) {
-        if (res && res.status === 200 && res.type === "basic") {
-          const copy = res.clone();
-          caches.open(VERSION).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      }).catch(function () {
-        return caches.match("index.html");
-      });
+    fetch(req).then(function (res) {
+      if (res && res.status === 200 && res.type === "basic") {
+        const copy = res.clone();
+        caches.open(VERSION).then(function (c) { c.put(req, copy); });
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (r) { return r || caches.match("index.html"); });
     })
   );
 });
