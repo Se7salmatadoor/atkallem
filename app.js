@@ -202,9 +202,10 @@
   /* لما محرك الصوت يبقى جاهز أو قائمة الأصوات تتغيّر، نعيد رسم الشاشات اللي بتعتمد عليه */
   let voiceRerender = null;
   if (Atk.Speech && Atk.Speech.onChange) {
+    const voiceRoutes = ["shadow", "shadowSession", "settings", "reader", "story", "novel", "vocab", "review"];
     Atk.Speech.onChange(function () {
       const r = parse();
-      if (r.name !== "shadow" && r.name !== "settings") return;
+      if (voiceRoutes.indexOf(r.name) === -1) return;
       if (voiceRerender) clearTimeout(voiceRerender);
       voiceRerender = setTimeout(function () { voiceRerender = null; render(); }, 150);
     });
