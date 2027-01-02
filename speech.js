@@ -52,7 +52,7 @@
     const fn = pending[id];
     if (!fn) return;
     delete pending[id];
-    fn({ ok: !!ok, reason: ok ? "" : "error" });
+    fn(ok === true);
   };
 
   function nativeSpeak(text, codes, rate) {
@@ -74,7 +74,7 @@
         if (settled) return;
         settled = true;
         delete pending[id];
-        resolve({ ok: ok, reason: reason, voice: lang });
+        resolve({ ok: ok === true, reason: reason || "", voice: lang });
       };
       pending[id] = finish;
       try { native.speak(text, lang, rate || 0.9, id); }

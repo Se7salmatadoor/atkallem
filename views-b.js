@@ -83,7 +83,8 @@
     let recBlob = null;
     let recTimer = null;
     let busy = false;
-    const hasVoice = !!Atk.Speech.voiceFor(Atk.ttsOf(lang));
+    const hasVoiceNow = function () { return !!Atk.Speech.voiceFor(Atk.ttsOf(lang)); };
+    const hasVoice = hasVoiceNow();
     const noVoice = function () { return t(Atk.Speech.engine === "native" ? "shadow.noSpeechNative" : "shadow.noSpeech"); };
     const micHelp = el("div", { class: "honest", hidden: Atk.Speech.mic.granted() }, [
       U.icon("info"),
@@ -99,6 +100,14 @@
       return el("button", { class: "btn ghost", style: "margin-top:10px", text: t("shadow.getVoice"),
         onclick: function () { Atk.Speech.openTtsSettings(); } });
     };
+
+    const noVoiceText = el("div", { text: noVoice() });
+    const noVoiceBox = el("div", { class: "honest", hidden: hasVoice }, [U.icon("info"), el("div", null, [noVoiceText, voiceHelp()])]);
+    Atk.Speech.onChange(function () {
+      noVoiceBox.hidden = hasVoiceNow();
+      noVoiceText.textContent = noVoice();
+      micHelp.hidden = Atk.Speech.mic.granted();
+    });
 
     const steps = el("div", { class: "shadowbar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(lines.length) }, [el("i", { style: "width:0%" })]);
     const targetBox = el("div", { class: "target", lang: lang, dir: Atk.dirOf(lang) });
@@ -131,7 +140,7 @@
     }
 
     function playModel() {
-      if (!hasVoice) { U.toast(noVoice()); return; }
+      if (!hasVoiceNow()) { U.toast(noVoice()); return; }
       Atk.Speech.speak(lines[idx].t, Atk.ttsOf(lang), App.rate(), App.voice());
     }
 
@@ -181,7 +190,7 @@
     }
 
     function compare() {
-      if (!hasVoice) { U.toast(noVoice()); return; }
+      if (!hasVoiceNow()) { U.toast(noVoice()); return; }
       Atk.Speech.speak(lines[idx].t, Atk.ttsOf(lang), App.rate(), App.voice()).then(function () {
         setTimeout(function () { if (recBlob) Atk.Speech.playBlob(recBlob); }, 450);
       });
@@ -235,10 +244,7 @@
       ]),
       actions,
       Atk.Speech.mic.inApp ? micHelp : null,
-      !hasVoice ? el("div", { class: "honest" }, [U.icon("info"), el("div", null, [
-        el("div", { text: noVoice() }),
-        voiceHelp()
-      ])]) : null,
+      noVoiceBox,
       el("div", { class: "honest" }, [U.icon("info"), el("div", { text: t("shadow.note") })])
     ]);
   };
