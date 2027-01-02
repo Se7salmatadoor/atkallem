@@ -129,8 +129,10 @@
   }
 
   /* ------- الميكروفون ------- */
+  const nativeMic = (native && typeof native.nativeRecAvailable === "function" && native.nativeRecAvailable()) ? native : null;
+
   const Rec = (function () {
-    let mediaRec = null, chunks = [], stream = null, startedAt = 0, mime = "";
+    let mediaRec = null, chunks = [], stream = null, startedAt = 0, mime = "", engine = null, nativeRunning = false;
 
     function pickMime() {
       if (!window.MediaRecorder) return null;
@@ -138,36 +140,82 @@
       for (let i = 0; i < tries.length; i++) {
         try { if (MediaRecorder.isTypeSupported(tries[i])) return tries[i]; } catch (e) {}
       }
-      return "";
+      return ""; // نجرّب من غير نوع ونقرأ النوع الحقيقي بعد التشغيل
+    }
+
+    function webSupported() {
+      return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    }
+
+    function fail(name, message) {
+      const e = new Error(message || name);
+      e.name = name;
+      return e;
+    }
+
+    function startNative() {
+      return new Promise(function (resolve, reject) {
+        if (!nativeMic) { reject(fail("NotSupportedError")); return; }
+        let ok = false;
+        try { ok = nativeMic.startNativeRec(); } catch (e) { ok = false; }
+        if (!ok) { reject(fail("NotAllowedError")); return; }
+        nativeRunning = true; engine = "native"; startedAt = Date.now();
+        resolve(true);
+      });
+    }
+
+    function startWeb() {
+      return new Promise(function (resolve, reject) {
+        if (!webSupported()) { reject(fail("NotSupportedError")); return; }
+        mime = pickMime();
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+          .then(function (s) {
+            stream = s;
+            chunks = [];
+            const opts = mime ? { mimeType: mime } : undefined;
+            try { mediaRec = new MediaRecorder(stream, opts); }
+            catch (e) { mediaRec = new MediaRecorder(stream); }
+            mediaRec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+            mediaRec.start(120);
+            startedAt = Date.now(); engine = "web";
+            resolve(true);
+          })
+          .catch(function (err) {
+            if (stream) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} stream = null; }
+            reject(err && err.name ? err : fail("NotReadableError"));
+          });
+      });
     }
 
     return {
-      supported: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder),
-      get recording() { return !!mediaRec && mediaRec.state === "recording"; },
+      get supported() { return webSupported() || !!nativeMic; },
+      get engine() { return engine; },
+      get recording() { return nativeRunning || !!(mediaRec && mediaRec.state === "recording"); },
       elapsed: function () { return startedAt ? Date.now() - startedAt : 0; },
       start: function () {
-        return new Promise(function (resolve, reject) {
-          if (!Rec.supported) { reject(new Error("no-recorder")); return; }
-          mime = pickMime();
-          navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
-            .then(function (s) {
-              stream = s;
-              chunks = [];
-              const opts = mime ? { mimeType: mime } : undefined;
-              mediaRec = new MediaRecorder(stream, opts);
-              mediaRec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-              mediaRec.start(120);
-              startedAt = Date.now();
-              resolve(true);
-            })
-            .catch(function (err) { reject(err); });
+        return startWeb().catch(function (err) {
+          /* لو الـWebView مش قادر يفتح المايك، نسجّل بمحرك أندرويد نفسه */
+          const fatal = ["NotSupportedError", "NotAllowedError", "NotFoundError", "NotReadableError", "SecurityError", "AbortError"];
+          if (nativeMic && fatal.indexOf(err.name) !== -1) return startNative();
+          throw err;
         });
       },
       stop: function () {
-        return new Promise(function (resolve) {
+        return new Promise(function (resolve, reject) {
+          if (nativeRunning) {
+            let url = "";
+            try { url = nativeMic.stopNativeRec(); } catch (e) { url = ""; }
+            nativeRunning = false; startedAt = 0;
+            if (!url) { reject(fail("NotReadableError")); return; }
+            fetch(url, { cache: "no-store" })
+              .then(function (r) { return r.blob(); })
+              .then(function (b) { resolve(b); })
+              .catch(function () { reject(fail("NotReadableError")); });
+            return;
+          }
           if (!mediaRec || mediaRec.state === "inactive") { resolve(null); return; }
           mediaRec.onstop = function () {
-            const type = mime || (chunks[0] && chunks[0].type) || "audio/webm";
+            const type = (mediaRec && mediaRec.mimeType) || mime || (chunks[0] && chunks[0].type) || "audio/webm";
             const blob = new Blob(chunks, { type: type });
             chunks = [];
             if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
@@ -195,6 +243,15 @@
   Atk.Speech = {
     supported: !!(native || synth),
     engine: native ? "native" : (synth ? "web" : "none"),
+    mic: {
+      granted: function () {
+        if (native && typeof native.micPermissionGranted === "function") { try { return !!native.micPermissionGranted(); } catch (e) { return true; } }
+        return true;
+      },
+      request: function () { if (native && native.requestMicPermission) { try { native.requestMicPermission(); } catch (e) {} } },
+      openSettings: function () { if (native && native.openAppSettings) { try { native.openAppSettings(); } catch (e) {} } },
+      inApp: !!native
+    },
     canOpenTtsSettings: !!(native && native.openTtsSettings),
     openTtsSettings: function () { if (native && native.openTtsSettings) { try { native.openTtsSettings(); } catch (e) {} } },
     voices: function () { return voices; },

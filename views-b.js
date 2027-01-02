@@ -85,6 +85,15 @@
     let busy = false;
     const hasVoice = !!Atk.Speech.voiceFor(Atk.ttsOf(lang));
     const noVoice = function () { return t(Atk.Speech.engine === "native" ? "shadow.noSpeechNative" : "shadow.noSpeech"); };
+    const micHelp = el("div", { class: "honest", hidden: Atk.Speech.mic.granted() }, [
+      U.icon("info"),
+      el("div", null, [
+        el("div", { text: t("shadow.micAppDenied") }),
+        el("button", { class: "btn ghost", style: "margin-top:10px", text: t("shadow.openSettings"),
+          onclick: function () { Atk.Speech.mic.openSettings(); } })
+      ])
+    ]);
+    function showMicHelp() { micHelp.hidden = false; if (!Atk.Speech.mic.granted()) Atk.Speech.mic.request(); }
     const voiceHelp = function () {
       if (hasVoice || Atk.Speech.engine !== "native" || !Atk.Speech.canOpenTtsSettings) return null;
       return el("button", { class: "btn ghost", style: "margin-top:10px", text: t("shadow.getVoice"),
@@ -145,7 +154,7 @@
         });
         return;
       }
-      if (!Atk.Speech.Rec.supported) { U.toast(t("shadow.noRec")); return; }
+      if (!Atk.Speech.Rec.supported) { U.toast(Atk.Speech.mic.inApp ? t("shadow.noRecApp") : t("shadow.noRec")); return; }
       Atk.Speech.Rec.start().then(function () {
         recBlob = null;
         recBtn.classList.add("rec");
@@ -158,7 +167,16 @@
         }, 250);
       }).catch(function (err) {
         const name = err && err.name;
-        U.toast(name === "NotAllowedError" || name === "SecurityError" ? t("shadow.micDenied") : t("shadow.noRec"));
+        if (name === "NotAllowedError" || name === "SecurityError") {
+          U.toast(Atk.Speech.mic.inApp ? t("shadow.micAppDenied") : t("shadow.micDenied"));
+          if (Atk.Speech.mic.inApp) showMicHelp();
+        } else if (name === "NotFoundError") {
+          U.toast(t("shadow.micMissing"));
+        } else if (name === "NotReadableError") {
+          U.toast(t("shadow.micBusy"));
+        } else {
+          U.toast(Atk.Speech.mic.inApp ? t("shadow.noRecApp") : t("shadow.noRec"));
+        }
       });
     }
 
@@ -216,6 +234,7 @@
         el("div", { class: "row", style: "gap:9px;margin-top:8px" }, [listenBtn])
       ]),
       actions,
+      Atk.Speech.mic.inApp ? micHelp : null,
       !hasVoice ? el("div", { class: "honest" }, [U.icon("info"), el("div", null, [
         el("div", { text: noVoice() }),
         voiceHelp()
